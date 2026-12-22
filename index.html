@@ -70,7 +70,7 @@ const $ = id => document.getElementById(id);
 const titles = {};
 let player, shown = "";
 
-let bg, bgReady = false, bgId = "";
+let bg, bgReady = false, bgId = "", lastId = "";
 const fit = () => $("back").style.setProperty("--s", Math.max((innerWidth + 160) / 320, (innerHeight + 160) / 180));
 addEventListener("resize", fit);
 fit();
@@ -80,6 +80,7 @@ function follow() {
   const id = player.getVideoData().video_id;
   if (player.getPlayerState() !== 1 || !id) { bg.pauseVideo(); return; }
   const time = player.getCurrentTime();
+  if (id !== lastId) { lastId = id; return; }
   if (id !== bgId) { bgId = id; bg.loadVideoById(id, time); $("back").className = "on"; return; }
   if (bg.getPlayerState() !== 1) bg.playVideo();
   if (Math.abs(bg.getCurrentTime() - time) > 1.5) bg.seekTo(time, true);
@@ -93,9 +94,12 @@ function onYouTubeIframeAPIReady() {
     events: { onReady: () => { bg.mute(); bgReady = true; } }
   });
   player = new YT.Player("player", {
-    playerVars: { listType: "playlist", list: PLAYLIST_ID, playsinline: 1 },
+    playerVars: { playsinline: 1 },
     events: {
-      onReady: () => { player.setLoop(true); setTimeout(sync, 1000); },
+      onReady: () => {
+        player.cuePlaylist({ listType: "playlist", list: PLAYLIST_ID });
+        setTimeout(sync, 6000);
+      },
       onStateChange: sync,
       onError: () => $("now").textContent = "This video or playlist can’t be played here. Try Next."
     }
@@ -108,12 +112,23 @@ function sync() {
     $("now").textContent = "No songs loaded. Check the playlist is public or unlisted.";
     return;
   }
-  if (ids.join() !== shown) render(ids);
+  if (ids.join() !== shown) { player.setLoop(true); render(ids); }
   const i = Math.max(player.getPlaylistIndex(), 0);
   $("now").textContent = player.getVideoData().title || titles[ids[i]] || "Ready to play";
   $("glow").style.backgroundImage = `url(https://i.ytimg.com/vi/${ids[i]}/hqdefault.jpg)`;
   $("play").textContent = player.getPlayerState() === 1 ? "Pause" : "Play";
   [...$("list").querySelectorAll("button")].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+}
+
+let target = null, timer;
+function go(n, relative) {
+  const len = player?.getPlaylist?.()?.length;
+  if (!len) return;
+  if (relative) n = ((target ?? player.getPlaylistIndex()) + n + len) % len;
+  target = n;
+  clearTimeout(timer);
+  $("now").textContent = `Loading track ${n + 1}…`;
+  timer = setTimeout(() => { player.playVideoAt(target); target = null; }, 600);
 }
 
 function render(ids) {
@@ -125,7 +140,7 @@ function render(ids) {
     img.alt = "";
     name.textContent = titles[id] || `Track ${n + 1}`;
     b.append(img, name);
-    b.onclick = () => player.playVideoAt(n);
+    b.onclick = () => go(n);
     li.append(b);
     if (!titles[id]) {
       fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`)
@@ -137,8 +152,8 @@ function render(ids) {
   }));
 }
 
-$("prev").onclick = () => player?.previousVideo();
-$("next").onclick = () => player?.nextVideo();
+$("prev").onclick = () => go(-1, true);
+$("next").onclick = () => go(1, true);
 $("play").onclick = () => player?.getPlayerState() === 1 ? player.pauseVideo() : player?.playVideo();
 $("shuffle").onclick = e => {
   if (!player) return;
