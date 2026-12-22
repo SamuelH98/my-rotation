@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="darkreader-lock">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My rotation</title>
@@ -118,39 +119,90 @@ function onYouTubeIframeAPIReady() {
       onReady: () => {
         setTimeout(sync, 6000);
       },
-      onStateChange: () => { sync(); follow(); },
+      onStateChange: e => {
+        sync();
+        follow();
+        if (e.data === 0) go(1, true); // song ended
+      },
       onError: () => $("now").textContent = "This video or playlist can’t be played here. Try Next."
     }
   });
 }
 
+let songs = [], current = 0, shuffle = false;
 function sync() {
-  const ids = player.getPlaylist() || [];
-  if (!ids.length) {
-    $("now").textContent = "No songs loaded. Check the playlist is public or unlisted.";
-    return;
+  if (!songs.length) {
+    const ids = player.getPlaylist() || [];
+    if (!ids.length) { $("now").textContent = "Loading playlist… press Play if it stays here."; return; }
+    songs = ids.slice();
+    render(songs);
   }
-  if (ids.join() !== shown) { player.setLoop(true); render(ids); }
-  const i = Math.max(player.getPlaylistIndex(), 0);
-  $("now").textContent = player.getVideoData().title || titles[ids[i]] || "Ready to play";
-  $("glow").style.backgroundImage = `url(https://i.ytimg.com/vi/${ids[i]}/hqdefault.jpg)`;
+  const data = player.getVideoData() || {};
+  const i = songs.indexOf(data.video_id);
+  if (target === null) {
+    if (i >= 0 && songs[current] !== data.video_id) current = i;
+    $("now").textContent = data.title || titles[songs[current]] || "Ready to play";
+  }
   $("play").textContent = player.getPlayerState() === 1 ? "Pause" : "Play";
-  [...$("list").querySelectorAll("button")].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  [...$("list").querySelectorAll("button")].forEach((b, n) => b.setAttribute("aria-pressed", n === current));
 }
 
 let target = null, timer;
+// Recheck the playlist every 5 minutes with a fresh hidden player
+let probe, lastCheck = Date.now();
+function refresh() {
+  if (!songs.length || !window.YT?.Player) return;
+  lastCheck = Date.now();
+  probe?.destroy();
+  const box = document.createElement("div"), slot = document.createElement("div");
+  box.style.cssText = "position:fixed;left:-9999px;top:0";
+  box.id = "probe-box";
+  $("probe-box")?.remove();
+  box.append(slot);
+  document.body.append(box);
+  probe = new YT.Player(slot, {
+    width: 200, height: 200,
+    events: {
+      onReady: e => e.target.cuePlaylist({ listType: "playlist", list: PLAYLIST_ID }),
+      onStateChange: e => {
+        const ids = e.target.getPlaylist() || [];
+        if (!ids.length || ids.join() === songs.join()) return;
+        const playing = songs[current];
+        songs = ids.slice();
+        current = Math.max(songs.indexOf(playing), 0);
+        target = null;
+        clearTimeout(timer);
+        render(songs);
+        sync();
+      }
+    }
+  });
+}
+setInterval(refresh, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && Date.now() - lastCheck > 60000) refresh();
+});
+
 function go(n, relative) {
-  const len = player?.getPlaylist?.()?.length;
+  const len = songs.length;
   if (!len) return;
-  if (relative) n = ((target ?? player.getPlaylistIndex()) + n + len) % len;
+  if (relative) {
+    const from = target ?? current;
+    n = shuffle && n > 0 && len > 1
+      ? (from + 1 + Math.floor(Math.random() * (len - 1))) % len
+      : (from + n + len) % len;
+  }
   target = n;
   clearTimeout(timer);
   $("now").textContent = `Loading track ${n + 1}…`;
-  timer = setTimeout(() => { player.playVideoAt(target); target = null; }, 600);
+  timer = setTimeout(() => {
+    current = target;
+    target = null;
+    player.loadVideoById(songs[current]);
+  }, 600);
 }
 
 function render(ids) {
-  shown = ids.join();
   $("list").replaceChildren(...ids.map((id, n) => {
     const li = document.createElement("li"), b = document.createElement("button");
     const img = new Image(), name = document.createElement("span");
@@ -174,11 +226,8 @@ $("prev").onclick = () => go(-1, true);
 $("next").onclick = () => go(1, true);
 $("play").onclick = () => player?.getPlayerState() === 1 ? player.pauseVideo() : player?.playVideo();
 $("shuffle").onclick = e => {
-  if (!player) return;
-  const on = e.target.getAttribute("aria-pressed") !== "true";
-  e.target.setAttribute("aria-pressed", on);
-  player.setShuffle(on);
-  setTimeout(sync, 500);
+  shuffle = !shuffle;
+  e.target.setAttribute("aria-pressed", shuffle);
 };
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>

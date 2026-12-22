@@ -4,7 +4,7 @@ A retro, grainy web player for my YouTube playlist. The video that's playing als
 
 ## Features
 
-- New songs appear when you reload the page, with no code edits or API key
+- The track list rechecks the playlist every 5 minutes, with no code edits or API key
 - Previous, play/pause, next and shuffle
 - Clickable track list with thumbnails
 - Works on desktop and mobile layouts
