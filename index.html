@@ -66,6 +66,7 @@ li img{filter:saturate(.7) contrast(.9)}
 </main>
 <script>
 const PLAYLIST_ID = "PLZROa_JLOcu8"; // change this to swap playlists
+const FIRST_VIDEO = "ZGZl9lWnS_U";
 const $ = id => document.getElementById(id);
 const titles = {};
 let player, shown = "";
@@ -89,15 +90,15 @@ setInterval(follow, 1000);
 
 function onYouTubeIframeAPIReady() {
   bg = new YT.Player("bg", {
-    width: 320, height: 180,
+    width: 320, height: 180, videoId: FIRST_VIDEO,
     playerVars: { controls: 0, disablekb: 1, playsinline: 1 },
-    events: { onReady: () => { bg.mute(); bgReady = true; } }
+    events: { onReady: () => { bg.mute(); bg.playVideo(); bgId = FIRST_VIDEO; bgReady = true; $("back").className = "on"; } }
   });
   player = new YT.Player("player", {
-    playerVars: { playsinline: 1 },
+    videoId: FIRST_VIDEO,
+    playerVars: { listType: "playlist", list: PLAYLIST_ID, playsinline: 1 },
     events: {
       onReady: () => {
-        player.cuePlaylist({ listType: "playlist", list: PLAYLIST_ID });
         setTimeout(sync, 6000);
       },
       onStateChange: sync,
