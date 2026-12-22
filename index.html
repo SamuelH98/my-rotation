@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My rotation</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:14px Tahoma,"MS Sans Serif",sans-serif;color:#000;min-height:100vh;padding:clamp(10px,3vw,32px);background:#008080 conic-gradient(#0000000f 25%,transparent 0 50%,#0000000f 0 75%,transparent 0) 0 0/4px 4px}
+main{max-width:1000px;margin:auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.win{background:#c0c0c0;border:2px solid;border-color:#fff #222 #222 #fff;padding:3px;box-shadow:4px 4px 0 #0005}
+h1,h3{font-size:14px;color:#fff;background:linear-gradient(90deg,#4b0082,#ff71ce);padding:4px 6px;display:flex;justify-content:space-between}
+h1::after,h3::after{content:"_ \25A1  \00D7";white-space:pre}
+.screen{aspect-ratio:16/9;background:#000;margin-top:3px;border:2px solid;border-color:#555 #fff #fff #555}
+.screen iframe{width:100%;height:100%;border:0}
+h2{font:18px "Courier New",monospace;background:#000;color:#39ff6a;border:2px inset #ddd;padding:8px;margin:6px 0}
+.controls{display:flex;flex-wrap:wrap;gap:4px;padding:2px}
+button{font:inherit;color:#000;cursor:pointer;background:#c0c0c0;border:2px solid;border-color:#fff #222 #222 #fff;padding:6px 16px}
+button:active,button[aria-pressed=true]{border-color:#222 #fff #fff #222;background:#dfdfdf}
+button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+ol{list-style:none;padding:0;margin-top:3px;background:#fff;border:2px inset #ddd;max-height:60vh;overflow:auto}
+li button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:#fff;border:0;padding:4px}
+li button[aria-pressed=true]{background:#000080;color:#fff}
+li img{width:56px;height:32px;object-fit:cover;flex:none}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+body{background:linear-gradient(#2b1055,#7b3fa0 40%,#ff71ce 68%,#01cdfe 68%,#2b1055) fixed}
+body::after{content:"";position:fixed;left:-50%;right:-50%;top:68%;height:60vh;z-index:-1;background:repeating-linear-gradient(90deg,#fff8 0 1px,transparent 1px 70px),repeating-linear-gradient(#fff8 0 1px,transparent 1px 36px);transform:perspective(280px) rotateX(48deg);transform-origin:top}
+.win{box-shadow:8px 8px 0 #01cdfe99}
+h1,h3{background:linear-gradient(90deg,#ff71ce,#b967ff,#01cdfe)}
+body::after{display:none}
+#back{position:fixed;inset:-80px;z-index:-1;overflow:hidden;pointer-events:none;filter:blur(36px) saturate(1.6);opacity:0;transition:opacity 1s}
+#back.on{opacity:1}
+#back iframe{position:absolute;left:50%;top:50%;border:0;transform:translate(-50%,-50%) scale(var(--s,8))}
+</style>
+</head>
+<body>
+<div id="glow" hidden></div>
+<div id="back" aria-hidden="true"><div id="bg"></div></div>
+<main>
+  <section class="win">
+    <h1>My rotation - Media Player</h1>
+    <div class="screen"><div id="player"></div></div>
+    <h2 id="now" aria-live="polite">Loading playlist…</h2>
+    <div class="controls">
+      <button id="prev">Previous</button>
+      <button id="play">Play</button>
+      <button id="next">Next</button>
+      <button id="shuffle" aria-pressed="false">Shuffle</button>
+    </div>
+  </section>
+  <section class="win">
+    <h3>Playlist</h3>
+    <ol id="list"></ol>
+  </section>
+</main>
+<script>
+const PLAYLIST_ID = "PLZROa_JLOcu8"; // change this to swap playlists
+const $ = id => document.getElementById(id);
+const titles = {};
+let player, shown = "";
+
+let bg, bgReady = false, bgId = "";
+const fit = () => $("back").style.setProperty("--s", Math.max((innerWidth + 160) / 320, (innerHeight + 160) / 180));
+addEventListener("resize", fit);
+fit();
+
+function follow() {
+  if (!bgReady || !player?.getVideoData) return;
+  const id = player.getVideoData().video_id;
+  if (player.getPlayerState() !== 1 || !id) { bg.pauseVideo(); return; }
+  const time = player.getCurrentTime();
+  if (id !== bgId) { bgId = id; bg.loadVideoById(id, time); $("back").className = "on"; return; }
+  if (bg.getPlayerState() !== 1) bg.playVideo();
+  if (Math.abs(bg.getCurrentTime() - time) > 1.5) bg.seekTo(time, true);
+}
+setInterval(follow, 1000);
+
+function onYouTubeIframeAPIReady() {
+  bg = new YT.Player("bg", {
+    width: 320, height: 180,
+    playerVars: { controls: 0, disablekb: 1, playsinline: 1 },
+    events: { onReady: () => { bg.mute(); bgReady = true; } }
+  });
+  player = new YT.Player("player", {
+    playerVars: { listType: "playlist", list: PLAYLIST_ID, playsinline: 1 },
+    events: {
+      onReady: () => { player.setLoop(true); setTimeout(sync, 1000); },
+      onStateChange: sync,
+      onError: () => $("now").textContent = "This video or playlist can’t be played here. Try Next."
+    }
+  });
+}
+
+function sync() {
+  const ids = player.getPlaylist() || [];
+  if (!ids.length) {
+    $("now").textContent = "No songs loaded. Check the playlist is public or unlisted.";
+    return;
+  }
+  if (ids.join() !== shown) render(ids);
+  const i = Math.max(player.getPlaylistIndex(), 0);
+  $("now").textContent = player.getVideoData().title || titles[ids[i]] || "Ready to play";
+  $("glow").style.backgroundImage = `url(https://i.ytimg.com/vi/${ids[i]}/hqdefault.jpg)`;
+  $("play").textContent = player.getPlayerState() === 1 ? "Pause" : "Play";
+  [...$("list").querySelectorAll("button")].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+}
+
+function render(ids) {
+  shown = ids.join();
+  $("list").replaceChildren(...ids.map((id, n) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    const img = new Image(), name = document.createElement("span");
+    img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+    img.alt = "";
+    name.textContent = titles[id] || `Track ${n + 1}`;
+    b.append(img, name);
+    b.onclick = () => player.playVideoAt(n);
+    li.append(b);
+    if (!titles[id]) {
+      fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`)
+        .then(r => r.json())
+        .then(d => { if (d.title) name.textContent = titles[id] = d.title; })
+        .catch(() => {});
+    }
+    return li;
+  }));
+}
+
+$("prev").onclick = () => player?.previousVideo();
+$("next").onclick = () => player?.nextVideo();
+$("play").onclick = () => player?.getPlayerState() === 1 ? player.pauseVideo() : player?.playVideo();
+$("shuffle").onclick = e => {
+  if (!player) return;
+  const on = e.target.getAttribute("aria-pressed") !== "true";
+  e.target.setAttribute("aria-pressed", on);
+  player.setShuffle(on);
+  setTimeout(sync, 500);
+};
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
