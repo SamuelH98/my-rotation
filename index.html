@@ -42,6 +42,15 @@ li button{background-color:#dfe1dd}
 li button[aria-pressed=true]{background-color:#4f6290;color:#fff}
 h2{background:#2f3a52;color:#ffd99a}
 li img{filter:saturate(.7) contrast(.9)}
+h1::after,h3::after{content:none}
+h1,h3{cursor:move;touch-action:none;user-select:none;align-items:center}
+h1 button,h3 button{padding:0 7px;cursor:pointer}
+.win{position:relative;justify-self:start;width:100%}
+.grip{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:repeating-linear-gradient(135deg,transparent 0 3px,#555 3px 5px)}
+.win{padding-bottom:18px}
+.win.max{position:fixed;inset:8px;z-index:50!important;width:auto!important;translate:none!important;overflow:auto}
+.win.max .screen{max-width:calc((100vh - 170px)*16/9);margin-inline:auto}
+.win.max ol{max-height:calc(100vh - 80px)!important}
 </style>
 </head>
 <body>
@@ -76,23 +85,31 @@ const fit = () => $("back").style.setProperty("--s", Math.max((innerWidth + 160)
 addEventListener("resize", fit);
 fit();
 
+let lastSeek = 0;
 function follow() {
   if (!bgReady || !player?.getVideoData) return;
   const id = player.getVideoData().video_id;
-  if (player.getPlayerState() !== 1 || !id) { bg.pauseVideo(); return; }
+  const on = player.getPlayerState() === 1 && !!id;
+  $("back").classList.toggle("on", on);
+  if (!on) { bg.pauseVideo(); return; }
   const time = player.getCurrentTime();
-  if (id !== lastId) { lastId = id; return; }
-  if (id !== bgId) { bgId = id; bg.loadVideoById(id, time); $("back").className = "on"; return; }
-  if (bg.getPlayerState() !== 1) bg.playVideo();
-  if (Math.abs(bg.getCurrentTime() - time) > 1.5) bg.seekTo(time, true);
+  bg.mute();
+  if (id !== bgId) { bgId = id; lastSeek = Date.now(); bg.loadVideoById(id, time); return; }
+  const state = bg.getPlayerState();
+  if (state === 3) return; // let it finish buffering
+  if (state !== 1) bg.playVideo();
+  if (Math.abs(bg.getCurrentTime() - time) > 3 && Date.now() - lastSeek > 8000) {
+    lastSeek = Date.now();
+    bg.seekTo(time, true);
+  }
 }
 setInterval(follow, 1000);
 
 function onYouTubeIframeAPIReady() {
   bg = new YT.Player("bg", {
     width: 320, height: 180, videoId: FIRST_VIDEO,
-    playerVars: { controls: 0, disablekb: 1, playsinline: 1 },
-    events: { onReady: () => { bg.mute(); bg.playVideo(); bgId = FIRST_VIDEO; bgReady = true; $("back").className = "on"; } }
+    playerVars: { mute: 1, controls: 0, disablekb: 1, playsinline: 1 },
+    events: { onReady: () => { bg.mute(); bgReady = true; follow(); } }
   });
   player = new YT.Player("player", {
     videoId: FIRST_VIDEO,
@@ -101,7 +118,7 @@ function onYouTubeIframeAPIReady() {
       onReady: () => {
         setTimeout(sync, 6000);
       },
-      onStateChange: sync,
+      onStateChange: () => { sync(); follow(); },
       onError: () => $("now").textContent = "This video or playlist can’t be played here. Try Next."
     }
   });
@@ -165,5 +182,44 @@ $("shuffle").onclick = e => {
 };
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
+<script>
+let top_ = 1;
+function track(handle, start) {
+  handle.addEventListener("pointerdown", e => {
+    if (e.target.closest("button") || handle.closest(".max")) return;
+    e.preventDefault();
+    const move = start(), x = e.clientX, y = e.clientY;
+    handle.setPointerCapture(e.pointerId);
+    handle.onpointermove = m => move(m.clientX - x, m.clientY - y);
+    handle.onlostpointercapture = () => handle.onpointermove = null;
+  });
+}
+document.querySelectorAll(".win").forEach(win => {
+  const bar = win.querySelector("h1,h3"), list = win.querySelector("ol");
+  win.addEventListener("pointerdown", () => win.style.zIndex = ++top_);
+  track(bar, () => {
+    const [x, y] = (win.dataset.pos || "0,0").split(",").map(Number);
+    return (dx, dy) => {
+      win.dataset.pos = `${x + dx},${y + dy}`;
+      win.style.translate = `${x + dx}px ${y + dy}px`;
+    };
+  });
+  const grip = document.createElement("div");
+  grip.className = "grip";
+  win.append(grip);
+  track(grip, () => {
+    const w = win.offsetWidth, h = list?.offsetHeight;
+    return (dx, dy) => {
+      win.style.width = Math.max(260, w + dx) + "px";
+      if (list) list.style.height = list.style.maxHeight = Math.max(120, h + dy) + "px";
+    };
+  });
+  const big = document.createElement("button");
+  big.textContent = "□";
+  big.setAttribute("aria-label", "Expand window");
+  big.onclick = () => win.classList.toggle("max");
+  bar.append(big);
+});
+</script>
 </body>
 </html>
