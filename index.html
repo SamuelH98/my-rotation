@@ -31,6 +31,17 @@ body::after{display:none}
 #back{position:fixed;inset:-80px;z-index:-1;overflow:hidden;pointer-events:none;filter:blur(36px) saturate(1.6);opacity:0;transition:opacity 1s}
 #back.on{opacity:1}
 #back iframe{position:absolute;left:50%;top:50%;border:0;transform:translate(-50%,-50%) scale(var(--s,8))}
+body{background:linear-gradient(#647699,#7d8aa8 35%,#6f8f7a 65%,#56627a) fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.5;mix-blend-mode:overlay}
+#back{filter:blur(36px) saturate(.75) brightness(1.1) contrast(.85)}
+.win{background:#aab2bd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-blend-mode:soft-light;border-color:#dde2e6 #3d4659 #3d4659 #dde2e6;box-shadow:6px 6px 0 #2f3a5288}
+h1,h3{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,#4f6290,#5f8f6e,#9a86ad);background-blend-mode:soft-light}
+button,li button{background:#c5cad1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-blend-mode:soft-light}
+ol{background:#dfe1dd}
+li button{background-color:#dfe1dd}
+li button[aria-pressed=true]{background-color:#4f6290;color:#fff}
+h2{background:#2f3a52;color:#ffd99a}
+li img{filter:saturate(.7) contrast(.9)}
 </style>
 </head>
 <body>
