@@ -52,6 +52,17 @@ h1 button,h3 button{padding:0 7px;cursor:pointer}
 .win.max{position:fixed;inset:8px;z-index:50!important;width:auto!important;translate:none!important;overflow:auto}
 .win.max .screen{max-width:calc((100vh - 170px)*16/9);margin-inline:auto}
 .win.max ol{max-height:calc(100vh - 80px)!important}
+.screen{width:100%;max-width:calc((100vh - 190px)*16/9);margin-inline:auto}
+@media(max-width:900px){
+main{grid-template-columns:minmax(0,1fr)}
+.grip{display:none}
+h1,h3{cursor:default;touch-action:auto}
+.controls button{flex:1;min-height:44px}
+}
+.dark body{background:linear-gradient(#0b0f1f,#1a2038 45%,#17271f 70%,#0b0f1f) fixed}
+.dark .win,.dark button,.dark li button{background-color:#2b3040;color:#e6e8f0;border-color:#59617a #0a0c12 #0a0c12 #59617a}
+.dark ol,.dark li button{background-color:#1a1e2a}
+.dark li button[aria-pressed=true],.dark button[aria-pressed=true]{background-color:#4f6290;color:#fff}
 </style>
 </head>
 <body>
@@ -66,7 +77,8 @@ h1 button,h3 button{padding:0 7px;cursor:pointer}
       <button id="prev">Previous</button>
       <button id="play">Play</button>
       <button id="next">Next</button>
-      <button id="shuffle" aria-pressed="false">Shuffle</button>
+      <button id="shuffle" aria-pressed="true">Shuffle</button>
+      <button id="theme">Dark mode</button>
     </div>
   </section>
   <section class="win">
@@ -129,13 +141,14 @@ function onYouTubeIframeAPIReady() {
   });
 }
 
-let songs = [], current = 0, shuffle = false;
+let songs = [], current = 0, shuffle = true;
 function sync() {
   if (!songs.length) {
     const ids = player.getPlaylist() || [];
     if (!ids.length) { $("now").textContent = "Loading playlist… press Play if it stays here."; return; }
     songs = ids.slice();
     render(songs);
+    autoStart();
   }
   const data = player.getVideoData() || {};
   const i = songs.indexOf(data.video_id);
@@ -235,7 +248,7 @@ $("shuffle").onclick = e => {
 let top_ = 1;
 function track(handle, start) {
   handle.addEventListener("pointerdown", e => {
-    if (e.target.closest("button") || handle.closest(".max")) return;
+    if (e.target.closest("button") || handle.closest(".max") || innerWidth <= 900) return;
     e.preventDefault();
     const move = start(), x = e.clientX, y = e.clientY;
     handle.setPointerCapture(e.pointerId);
@@ -268,6 +281,56 @@ document.querySelectorAll(".win").forEach(win => {
   big.setAttribute("aria-label", "Expand window");
   big.onclick = () => win.classList.toggle("max");
   bar.append(big);
+});
+</script>
+<script>
+// Autoplay: browsers may block sound until the visitor taps or presses a key
+let needsSound = false;
+function autoStart() {
+  go(Math.floor(Math.random() * songs.length));
+  setTimeout(() => {
+    if (player.getPlayerState() === 1) return;
+    needsSound = true;
+    player.mute();
+    player.playVideo();
+    $("now").textContent = "Tap anywhere for sound";
+  }, 2500);
+}
+["click", "keydown"].forEach(type => addEventListener(type, e => {
+  if (!needsSound) return;
+  needsSound = false;
+  player.unMute();
+  player.playVideo();
+  if (e.target.id === "play") e.stopPropagation();
+  setTimeout(sync, 300);
+}, true));
+
+// Dark mode: follows the device until the button is used
+const root = document.documentElement, system = matchMedia("(prefers-color-scheme: dark)");
+let saved = null;
+try { saved = localStorage.getItem("theme"); } catch {}
+function theme() {
+  const dark = saved ? saved === "dark" : system.matches;
+  root.classList.toggle("dark", dark);
+  $("theme").textContent = dark ? "Light mode" : "Dark mode";
+}
+$("theme").onclick = () => {
+  saved = root.classList.contains("dark") ? "light" : "dark";
+  try { localStorage.setItem("theme", saved); } catch {}
+  theme();
+};
+system.addEventListener("change", theme);
+theme();
+
+// Re-fit the windows when the screen width changes or the device rotates
+let width = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth === width) return;
+  width = innerWidth;
+  document.querySelectorAll(".win, .win ol").forEach(el => {
+    el.style.width = el.style.height = el.style.maxHeight = el.style.translate = "";
+    delete el.dataset.pos;
+  });
 });
 </script>
 </body>
