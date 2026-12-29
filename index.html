@@ -4,334 +4,89 @@
 <meta name="darkreader-lock">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4f6290">
 <title>My rotation</title>
-<style>
-*{box-sizing:border-box;margin:0}
-body{font:14px Tahoma,"MS Sans Serif",sans-serif;color:#000;min-height:100vh;padding:clamp(10px,3vw,32px);background:#008080 conic-gradient(#0000000f 25%,transparent 0 50%,#0000000f 0 75%,transparent 0) 0 0/4px 4px}
-main{max-width:1000px;margin:auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
-.win{background:#c0c0c0;border:2px solid;border-color:#fff #222 #222 #fff;padding:3px;box-shadow:4px 4px 0 #0005}
-h1,h3{font-size:14px;color:#fff;background:linear-gradient(90deg,#4b0082,#ff71ce);padding:4px 6px;display:flex;justify-content:space-between}
-h1::after,h3::after{content:"_ \25A1  \00D7";white-space:pre}
-.screen{aspect-ratio:16/9;background:#000;margin-top:3px;border:2px solid;border-color:#555 #fff #fff #555}
-.screen iframe{width:100%;height:100%;border:0}
-h2{font:18px "Courier New",monospace;background:#000;color:#39ff6a;border:2px inset #ddd;padding:8px;margin:6px 0}
-.controls{display:flex;flex-wrap:wrap;gap:4px;padding:2px}
-button{font:inherit;color:#000;cursor:pointer;background:#c0c0c0;border:2px solid;border-color:#fff #222 #222 #fff;padding:6px 16px}
-button:active,button[aria-pressed=true]{border-color:#222 #fff #fff #222;background:#dfdfdf}
-button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
-ol{list-style:none;padding:0;margin-top:3px;background:#fff;border:2px inset #ddd;max-height:60vh;overflow:auto}
-li button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:#fff;border:0;padding:4px}
-li button[aria-pressed=true]{background:#000080;color:#fff}
-li img{width:56px;height:32px;object-fit:cover;flex:none}
-@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
-body{background:linear-gradient(#2b1055,#7b3fa0 40%,#ff71ce 68%,#01cdfe 68%,#2b1055) fixed}
-body::after{content:"";position:fixed;left:-50%;right:-50%;top:68%;height:60vh;z-index:-1;background:repeating-linear-gradient(90deg,#fff8 0 1px,transparent 1px 70px),repeating-linear-gradient(#fff8 0 1px,transparent 1px 36px);transform:perspective(280px) rotateX(48deg);transform-origin:top}
-.win{box-shadow:8px 8px 0 #01cdfe99}
-h1,h3{background:linear-gradient(90deg,#ff71ce,#b967ff,#01cdfe)}
-body::after{display:none}
-#back{position:fixed;inset:-80px;z-index:-1;overflow:hidden;pointer-events:none;filter:blur(36px) saturate(1.6);opacity:0;transition:opacity 1s}
-#back.on{opacity:1}
-#back iframe{position:absolute;left:50%;top:50%;border:0;transform:translate(-50%,-50%) scale(var(--s,8))}
-body{background:linear-gradient(#647699,#7d8aa8 35%,#6f8f7a 65%,#56627a) fixed}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.5;mix-blend-mode:overlay}
-#back{filter:blur(36px) saturate(.75) brightness(1.1) contrast(.85)}
-.win{background:#aab2bd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-blend-mode:soft-light;border-color:#dde2e6 #3d4659 #3d4659 #dde2e6;box-shadow:6px 6px 0 #2f3a5288}
-h1,h3{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,#4f6290,#5f8f6e,#9a86ad);background-blend-mode:soft-light}
-button,li button{background:#c5cad1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-blend-mode:soft-light}
-ol{background:#dfe1dd}
-li button{background-color:#dfe1dd}
-li button[aria-pressed=true]{background-color:#4f6290;color:#fff}
-h2{background:#2f3a52;color:#ffd99a}
-li img{filter:saturate(.7) contrast(.9)}
-h1::after,h3::after{content:none}
-h1,h3{cursor:move;touch-action:none;user-select:none;align-items:center}
-h1 button,h3 button{padding:0 7px;cursor:pointer}
-.win{position:relative;justify-self:start;width:100%}
-.grip{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:repeating-linear-gradient(135deg,transparent 0 3px,#555 3px 5px)}
-.win{padding-bottom:18px}
-.win.max{position:fixed;inset:8px;z-index:50!important;width:auto!important;translate:none!important;overflow:auto}
-.win.max .screen{max-width:calc((100vh - 170px)*16/9);margin-inline:auto}
-.win.max ol{max-height:calc(100vh - 80px)!important}
-.screen{width:100%;max-width:calc((100vh - 190px)*16/9);margin-inline:auto}
-@media(max-width:900px){
-main{grid-template-columns:minmax(0,1fr)}
-.grip{display:none}
-h1,h3{cursor:default;touch-action:auto}
-.controls button{flex:1;min-height:44px}
-}
-.dark body{background:linear-gradient(#0b0f1f,#1a2038 45%,#17271f 70%,#0b0f1f) fixed}
-.dark .win,.dark button,.dark li button{background-color:#2b3040;color:#e6e8f0;border-color:#59617a #0a0c12 #0a0c12 #59617a}
-.dark ol,.dark li button{background-color:#1a1e2a}
-.dark li button[aria-pressed=true],.dark button[aria-pressed=true]{background-color:#4f6290;color:#fff}
-</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="glow" hidden></div>
 <div id="back" aria-hidden="true"><div id="bg"></div></div>
+
+<nav id="icons" aria-label="Desktop">
+  <button data-open="player"><b>📺</b>Player</button>
+  <button data-open="playlist"><b>💿</b>Playlist</button>
+  <button data-open="history"><b>🕘</b>History</button>
+  <button data-open="notes"><b>📝</b>Notepad</button>
+</nav>
+
 <main>
-  <section class="win">
-    <h1>My rotation - Media Player</h1>
+  <section class="win" id="w-player" data-name="Player">
+    <h1><span>My rotation - Media Player</span></h1>
     <div class="screen"><div id="player"></div></div>
-    <h2 id="now" aria-live="polite">Loading playlist…</h2>
+    <div class="lcd">
+      <div class="marquee"><span id="now" aria-live="polite">Loading playlist…</span></div>
+      <div class="meter">
+        <span id="time">0:00 / 0:00</span>
+        <span id="viz" aria-hidden="true"></span>
+      </div>
+    </div>
     <div class="controls">
       <button id="prev">Previous</button>
       <button id="play">Play</button>
       <button id="next">Next</button>
       <button id="shuffle" aria-pressed="true">Shuffle</button>
+      <button id="repeat" aria-pressed="false">Repeat 1</button>
+      <button id="radio" aria-pressed="false">Radio</button>
+      <button id="share">Copy link</button>
+    </div>
+    <div class="controls options">
+      <label>Speed
+        <select id="speed"><option value="0.75">Slowed</option><option value="1" selected>Normal</option><option value="1.25">Sped up</option></select>
+      </label>
+      <label>Sleep
+        <select id="sleep"><option value="">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option><option value="song">After this song</option></select>
+      </label>
+      <label>Skin
+        <select id="skin"><option value="">Grain</option><option value="win95">Windows 95</option><option value="winamp">Winamp</option><option value="vaporwave">Vaporwave</option><option value="terminal">Terminal</option></select>
+      </label>
       <button id="theme">Dark mode</button>
+      <button id="crt" aria-pressed="false">CRT</button>
     </div>
   </section>
-  <section class="win">
-    <h3>Playlist</h3>
+
+  <section class="win" id="w-playlist" data-name="Playlist">
+    <h3><span>Playlist</span></h3>
+    <div id="discs" class="controls"></div>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search songs" aria-label="Search songs">
+      <select id="filter" aria-label="Show">
+        <option value="all">All</option><option value="fav">Favorites</option><option value="new">New</option><option value="queue">Queue</option><option value="hidden">Hidden</option>
+      </select>
+    </div>
     <ol id="list"></ol>
   </section>
+
+  <section class="win" id="w-history" data-name="History">
+    <h3><span>History</span></h3>
+    <h4>Recently played</h4><ol id="recent" class="plain"></ol>
+    <h4>Most played</h4><ol id="top" class="plain"></ol>
+  </section>
+
+  <section class="win" id="w-notes" data-name="Notepad">
+    <h3><span>Notepad</span></h3>
+    <textarea id="notes" rows="10" aria-label="Notes" placeholder="Notes on your favorite tracks…"></textarea>
+  </section>
 </main>
-<script>
-const PLAYLIST_ID = "PLZROa_JLOcu8"; // change this to swap playlists
-const FIRST_VIDEO = "ZGZl9lWnS_U";
-const $ = id => document.getElementById(id);
-const titles = {};
-let player, shown = "";
 
-let bg, bgReady = false, bgId = "", lastId = "";
-const fit = () => $("back").style.setProperty("--s", Math.max((innerWidth + 160) / 320, (innerHeight + 160) / 180));
-addEventListener("resize", fit);
-fit();
+<div id="taskbar" aria-label="Taskbar"></div>
+<div id="crtlayer" class="layer" hidden></div>
+<div id="saver" class="layer" hidden><div class="bx"><div class="by"><img id="saverimg" alt=""></div></div></div>
 
-let lastSeek = 0;
-function follow() {
-  if (!bgReady || !player?.getVideoData) return;
-  const id = player.getVideoData().video_id;
-  const on = player.getPlayerState() === 1 && !!id;
-  $("back").classList.toggle("on", on);
-  if (!on) { bg.pauseVideo(); return; }
-  const time = player.getCurrentTime();
-  bg.mute();
-  if (id !== bgId) { bgId = id; lastSeek = Date.now(); bg.loadVideoById(id, time); return; }
-  const state = bg.getPlayerState();
-  if (state === 3) return; // let it finish buffering
-  if (state !== 1) bg.playVideo();
-  if (Math.abs(bg.getCurrentTime() - time) > 3 && Date.now() - lastSeek > 8000) {
-    lastSeek = Date.now();
-    bg.seekTo(time, true);
-  }
-}
-setInterval(follow, 1000);
-
-function onYouTubeIframeAPIReady() {
-  bg = new YT.Player("bg", {
-    width: 320, height: 180, videoId: FIRST_VIDEO,
-    playerVars: { mute: 1, controls: 0, disablekb: 1, playsinline: 1 },
-    events: { onReady: () => { bg.mute(); bgReady = true; follow(); } }
-  });
-  player = new YT.Player("player", {
-    videoId: FIRST_VIDEO,
-    playerVars: { listType: "playlist", list: PLAYLIST_ID, playsinline: 1 },
-    events: {
-      onReady: () => {
-        setTimeout(sync, 6000);
-      },
-      onStateChange: e => {
-        sync();
-        follow();
-        if (e.data === 0) go(1, true); // song ended
-      },
-      onError: () => $("now").textContent = "This video or playlist can’t be played here. Try Next."
-    }
-  });
-}
-
-let songs = [], current = 0, shuffle = true;
-function sync() {
-  if (!songs.length) {
-    const ids = player.getPlaylist() || [];
-    if (!ids.length) { $("now").textContent = "Loading playlist… press Play if it stays here."; return; }
-    songs = ids.slice();
-    render(songs);
-    autoStart();
-  }
-  const data = player.getVideoData() || {};
-  const i = songs.indexOf(data.video_id);
-  if (target === null) {
-    if (i >= 0 && songs[current] !== data.video_id) current = i;
-    $("now").textContent = data.title || titles[songs[current]] || "Ready to play";
-  }
-  $("play").textContent = player.getPlayerState() === 1 ? "Pause" : "Play";
-  [...$("list").querySelectorAll("button")].forEach((b, n) => b.setAttribute("aria-pressed", n === current));
-}
-
-let target = null, timer;
-// Recheck the playlist every 5 minutes with a fresh hidden player
-let probe, lastCheck = Date.now();
-function refresh() {
-  if (!songs.length || !window.YT?.Player) return;
-  lastCheck = Date.now();
-  probe?.destroy();
-  const box = document.createElement("div"), slot = document.createElement("div");
-  box.style.cssText = "position:fixed;left:-9999px;top:0";
-  box.id = "probe-box";
-  $("probe-box")?.remove();
-  box.append(slot);
-  document.body.append(box);
-  probe = new YT.Player(slot, {
-    width: 200, height: 200,
-    events: {
-      onReady: e => e.target.cuePlaylist({ listType: "playlist", list: PLAYLIST_ID }),
-      onStateChange: e => {
-        const ids = e.target.getPlaylist() || [];
-        if (!ids.length || ids.join() === songs.join()) return;
-        const playing = songs[current];
-        songs = ids.slice();
-        current = Math.max(songs.indexOf(playing), 0);
-        target = null;
-        clearTimeout(timer);
-        render(songs);
-        sync();
-      }
-    }
-  });
-}
-setInterval(refresh, 5 * 60 * 1000);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && Date.now() - lastCheck > 60000) refresh();
-});
-
-function go(n, relative) {
-  const len = songs.length;
-  if (!len) return;
-  if (relative) {
-    const from = target ?? current;
-    n = shuffle && n > 0 && len > 1
-      ? (from + 1 + Math.floor(Math.random() * (len - 1))) % len
-      : (from + n + len) % len;
-  }
-  target = n;
-  clearTimeout(timer);
-  $("now").textContent = `Loading track ${n + 1}…`;
-  timer = setTimeout(() => {
-    current = target;
-    target = null;
-    player.loadVideoById(songs[current]);
-  }, 600);
-}
-
-function render(ids) {
-  $("list").replaceChildren(...ids.map((id, n) => {
-    const li = document.createElement("li"), b = document.createElement("button");
-    const img = new Image(), name = document.createElement("span");
-    img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
-    img.alt = "";
-    name.textContent = titles[id] || `Track ${n + 1}`;
-    b.append(img, name);
-    b.onclick = () => go(n);
-    li.append(b);
-    if (!titles[id]) {
-      fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`)
-        .then(r => r.json())
-        .then(d => { if (d.title) name.textContent = titles[id] = d.title; })
-        .catch(() => {});
-    }
-    return li;
-  }));
-}
-
-$("prev").onclick = () => go(-1, true);
-$("next").onclick = () => go(1, true);
-$("play").onclick = () => player?.getPlayerState() === 1 ? player.pauseVideo() : player?.playVideo();
-$("shuffle").onclick = e => {
-  shuffle = !shuffle;
-  e.target.setAttribute("aria-pressed", shuffle);
-};
-</script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="desktop.js"></script>
 <script src="https://www.youtube.com/iframe_api"></script>
-<script>
-let top_ = 1;
-function track(handle, start) {
-  handle.addEventListener("pointerdown", e => {
-    if (e.target.closest("button") || handle.closest(".max") || innerWidth <= 900) return;
-    e.preventDefault();
-    const move = start(), x = e.clientX, y = e.clientY;
-    handle.setPointerCapture(e.pointerId);
-    handle.onpointermove = m => move(m.clientX - x, m.clientY - y);
-    handle.onlostpointercapture = () => handle.onpointermove = null;
-  });
-}
-document.querySelectorAll(".win").forEach(win => {
-  const bar = win.querySelector("h1,h3"), list = win.querySelector("ol");
-  win.addEventListener("pointerdown", () => win.style.zIndex = ++top_);
-  track(bar, () => {
-    const [x, y] = (win.dataset.pos || "0,0").split(",").map(Number);
-    return (dx, dy) => {
-      win.dataset.pos = `${x + dx},${y + dy}`;
-      win.style.translate = `${x + dx}px ${y + dy}px`;
-    };
-  });
-  const grip = document.createElement("div");
-  grip.className = "grip";
-  win.append(grip);
-  track(grip, () => {
-    const w = win.offsetWidth, h = list?.offsetHeight;
-    return (dx, dy) => {
-      win.style.width = Math.max(260, w + dx) + "px";
-      if (list) list.style.height = list.style.maxHeight = Math.max(120, h + dy) + "px";
-    };
-  });
-  const big = document.createElement("button");
-  big.textContent = "□";
-  big.setAttribute("aria-label", "Expand window");
-  big.onclick = () => win.classList.toggle("max");
-  bar.append(big);
-});
-</script>
-<script>
-// Autoplay: browsers may block sound until the visitor taps or presses a key
-let needsSound = false;
-function autoStart() {
-  go(Math.floor(Math.random() * songs.length));
-  setTimeout(() => {
-    if (player.getPlayerState() === 1) return;
-    needsSound = true;
-    player.mute();
-    player.playVideo();
-    $("now").textContent = "Tap anywhere for sound";
-  }, 2500);
-}
-["click", "keydown"].forEach(type => addEventListener(type, e => {
-  if (!needsSound) return;
-  needsSound = false;
-  player.unMute();
-  player.playVideo();
-  if (e.target.id === "play") e.stopPropagation();
-  setTimeout(sync, 300);
-}, true));
-
-// Dark mode: follows the device until the button is used
-const root = document.documentElement, system = matchMedia("(prefers-color-scheme: dark)");
-let saved = null;
-try { saved = localStorage.getItem("theme"); } catch {}
-function theme() {
-  const dark = saved ? saved === "dark" : system.matches;
-  root.classList.toggle("dark", dark);
-  $("theme").textContent = dark ? "Light mode" : "Dark mode";
-}
-$("theme").onclick = () => {
-  saved = root.classList.contains("dark") ? "light" : "dark";
-  try { localStorage.setItem("theme", saved); } catch {}
-  theme();
-};
-system.addEventListener("change", theme);
-theme();
-
-// Re-fit the windows when the screen width changes or the device rotates
-let width = innerWidth;
-addEventListener("resize", () => {
-  if (innerWidth === width) return;
-  width = innerWidth;
-  document.querySelectorAll(".win, .win ol").forEach(el => {
-    el.style.width = el.style.height = el.style.maxHeight = el.style.translate = "";
-    delete el.dataset.pos;
-  });
-});
-</script>
 </body>
 </html>
