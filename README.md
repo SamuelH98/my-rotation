@@ -6,7 +6,7 @@ A retro, grainy web player for my YouTube playlist. The video that's playing als
 
 **Listening:** shuffle that goes through the whole playlist before repeating, even across visits, real Previous history, repeat one, play-next queue, favorites, hidden songs, search, sleep timer, slowed / sped up, recently and most played, automatic skipping of unplayable videos.
 
-**Desktop:** draggable, resizable windows with minimize, expand and close, a taskbar, desktop icons, a Notepad, five skins, dark mode, CRT scanlines, a screensaver and an LCD display (the visualizer is decorative).
+**Desktop:** draggable, resizable windows with minimize, expand and close, a taskbar, desktop icons, a Notepad, five skins (each with light and dark modes), CRT scanlines, a screensaver and an LCD display (the visualizer is decorative).
 
 **Sharing:** copy a link to a song, "New" badges, several playlists, radio mode, installable on a phone's home screen.
 
@@ -44,5 +44,5 @@ To go back, delete `playlist.json` and the secret.
 - Some videos can't be played on other sites.
 - Opening the file directly from your computer may show a YouTube error.
 - The blurred background loads a second video. It is replaced by a still image if your device asks to save data or reduce motion.
-- Closing or minimizing the player window pauses the video.
+- Closing the player window pauses the video. Minimizing it keeps the music playing.
 - Installed as an app, it still needs a connection to play.

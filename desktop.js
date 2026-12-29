@@ -11,6 +11,7 @@ function apply(win) {
   const s = state(win), list = win.querySelector("#list"), wide = innerWidth > 900;
   win.classList.toggle("closed", !!s.closed);
   win.classList.toggle("min", !!s.min);
+  win.inert = !!s.min;             // keeps the keyboard out of an off-screen window
   win.style.translate = wide && s.x != null ? `${s.x}px ${s.y}px` : "";
   win.style.width = wide && s.w ? s.w + "px" : "";
   if (list) list.style.height = list.style.maxHeight = wide && s.h ? s.h + "px" : "";
@@ -20,8 +21,8 @@ function update(win, changes) {
   store.set("wins", saved);
   apply(win);
   taskbar();
-  // A hidden video must not keep playing
-  if (win.id === "w-player" && (changes.closed || changes.min)) { player?.pauseVideo?.(); follow(); }
+  // Closing the player pauses it; minimizing keeps the music going
+  if (win.id === "w-player" && changes.closed) { player?.pauseVideo?.(); follow(); }
   if (win.id === "w-history") renderHistory();
 }
 function taskbar() {
@@ -95,7 +96,6 @@ function looks() {
   const skin = store.get("skin", "");
   root.dataset.skin = skin;
   $("skin").value = skin;
-  $("theme").hidden = !["", "win95"].includes(skin);
 }
 $("theme").onclick = () => { store.set("theme", root.classList.contains("dark") ? "light" : "dark"); looks(); };
 $("skin").onchange = () => { store.set("skin", $("skin").value); looks(); };

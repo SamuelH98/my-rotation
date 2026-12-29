@@ -30,6 +30,7 @@ const broken = new Set();
 const lite = navigator.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const name = id => titles[id] || `Track ${songs.indexOf(id) + 1}`;
 const playable = () => songs.filter(id => !hidden.has(id) && !broken.has(id));
+const playerOpen = () => !$("w-player").classList.contains("closed");   // may be minimized
 const playerVisible = () => !$("w-player").classList.contains("closed") && !$("w-player").classList.contains("min");
 const say = text => {
   const el = $("now");
@@ -152,7 +153,7 @@ function start() {
 function checkAutoplay() {
   setTimeout(() => {
     const state = player.getPlayerState();
-    if (state === 1 || state === 3 || state === 2 || !playerVisible()) return; // playing, buffering or paused on purpose
+    if (state === 1 || state === 3 || state === 2 || !playerOpen()) return; // playing, buffering or paused on purpose
     needsSound = true;
     player.mute();
     player.playVideo();
@@ -172,7 +173,7 @@ function onState(e) {
   if (pending) return;
   if (e.data === 1) {
     errors = 0;
-    if (!playerVisible()) { player.pauseVideo(); return; }
+    if (!playerOpen()) { player.pauseVideo(); return; }
     player.setPlaybackRate(Number($("speed").value));
     const data = player.getVideoData?.();
     if (data?.video_id === current && data.title) { titles[current] = data.title; store.set("titles", titles); }
@@ -213,7 +214,7 @@ function onError() {
 function follow() {
   if (!bgReady || !playerReady) return;
   const state = player.getPlayerState();
-  const on = state === 1 && !document.hidden && playerVisible();
+  const on = state === 1 && !document.hidden && playerOpen();
   if (!on) {
     bg.pauseVideo();
     if (state !== 3) $("back").classList.remove("on");
@@ -248,7 +249,7 @@ function load(id, seconds = 0) {
   loadTimer = setTimeout(() => {
     pending = false;
     if (!playerReady) return;
-    if (playerVisible()) player.loadVideoById(id, seconds);
+    if (playerOpen()) player.loadVideoById(id, seconds);
     else player.cueVideoById(id, seconds);
   }, 400);
 }
