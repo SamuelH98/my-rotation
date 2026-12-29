@@ -15,8 +15,27 @@ function apply(win) {
   win.style.translate = wide && s.x != null ? `${s.x}px ${s.y}px` : "";
   win.style.width = wide && s.w ? s.w + "px" : "";
   if (list) list.style.height = list.style.maxHeight = wide && s.h ? s.h + "px" : "";
+  clamp(win);
+}
+// A dragged window's titlebar always stays on screen, so it can be grabbed again
+function clamp(win) {
+  const s = state(win), bar = win.querySelector("h1,h3");
+  if (innerWidth <= 900 || s.x == null || win.matches(".closed,.min,.max")) return;
+  const r = bar.getBoundingClientRect(), floor = innerHeight - $("taskbar").offsetHeight;
+  const dx = r.left < 0 ? -r.left : Math.min(0, innerWidth - r.right);
+  const dy = r.top < 0 ? -r.top : Math.min(0, floor - r.bottom);
+  if (!dx && !dy) return;
+  s.x += dx;
+  s.y = (s.y || 0) + dy;
+  win.style.translate = `${s.x}px ${s.y}px`;
+}
+function expand(win, on) {
+  win.classList.toggle("max", on);
+  win.scrollTop = 0;
+  if (!on) clamp(win);
 }
 function update(win, changes) {
+  if (changes.min || changes.closed) win.classList.remove("max");
   Object.assign(state(win), changes);
   store.set("wins", saved);
   apply(win);
@@ -63,23 +82,27 @@ wins.forEach(win => {
   tools.className = "tools";
   tools.append(
     button("_", "Minimize window", () => update(win, { min: true })),
-    button("□", "Expand window", () => win.classList.toggle("max")),
-    button("×", "Close window", () => { win.classList.remove("max"); update(win, { closed: true }); }),
+    button("□", "Expand window", () => expand(win, !win.classList.contains("max"))),
+    button("×", "Close window", () => update(win, { closed: true })),
   );
   bar.append(tools);
+  bar.addEventListener("dblclick", e => { if (!e.target.closest("button")) expand(win, !win.classList.contains("max")); });
   apply(win);
 });
 document.querySelectorAll("#icons button").forEach(b => b.onclick = () => {
   const win = $("w-" + b.dataset.open);
   update(win, { closed: false, min: false });
   win.style.zIndex = ++topZ;
-  win.scrollIntoView({ block: "nearest" });
+  if (innerWidth <= 900) win.scrollIntoView({ block: "nearest" });
 });
 taskbar();
+wins.forEach(clamp);
 
+addEventListener("keydown", e => { if (e.key === "Escape") wins.forEach(w => expand(w, false)); });
 let width = innerWidth;
 addEventListener("resize", () => {
   if (innerWidth !== width) { width = innerWidth; wins.forEach(apply); }
+  wins.forEach(clamp);
 });
 
 /* ---------- notepad ---------- */
