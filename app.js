@@ -16,9 +16,11 @@ const hidden = new Set(store.get("hidden", []));
 const counts = store.get("counts", {});
 let recent = store.get("recent", []);
 let fresh = new Set();           // songs added since the last visit
+// Songs already played in this round of shuffle, oldest first. Saved between visits.
+let heard = store.get("heard:" + LIST, [...recent].reverse());
 
 let songs = [], current = "";
-let queue = [], back = [], fwd = [], bag = [];
+let queue = [], back = [], fwd = [];
 let shuffle = store.get("shuffle", true), repeat = store.get("repeat", false), radio = false;
 let player, bg, apiReady = false, playerReady = false, bgReady = false, bgId = "";
 let loadTimer, pending = false, counted = false, errors = 0, needsSound = false, lastSeek = 0;
@@ -90,7 +92,6 @@ async function refresh() {
     if (seen) ids.filter(id => !seen.includes(id)).forEach(id => fresh.add(id));
     store.set("seen:" + LIST, [...new Set([...(seen || []), ...ids])]);
     songs = ids;
-    bag = [];
     queue = queue.filter(id => songs.includes(id));
     $("radio").disabled = !songs.every(id => durations[id]);
     $("radio").title = $("radio").disabled ? "Needs playlist.json (see README)" : "Everyone hears the same thing";
@@ -106,8 +107,18 @@ setInterval(() => { if (!songs.length && !document.hidden) refresh(); }, 30000);
 function onYouTubeIframeAPIReady() { apiReady = true; refresh(); }
 
 function start() {
-  const wanted = [params.get("v"), store.get("last:" + LIST, "")].find(id => songs.includes(id));
-  current = wanted || (shuffle ? playable()[Math.floor(Math.random() * playable().length)] : playable()[0]) || songs[0];
+  // A shared link picks the song once; reloading afterwards gives a new one
+  const shared = params.get("v");
+  if (shared) {
+    const url = new URL(location);
+    url.searchParams.delete("v");
+    window.history.replaceState(null, "", url);
+  }
+  const last = store.get("last:" + LIST, "");
+  if (songs.includes(shared)) current = shared;
+  else if (shuffle) current = unheard(last);
+  else { current = last; current = inOrder(1); }   // the song after the last one
+  current ||= songs[0];
   show();
   player = new YT.Player("player", {
     videoId: current,
@@ -167,6 +178,8 @@ function onState(e) {
     if (data?.video_id === current && data.title) { titles[current] = data.title; store.set("titles", titles); }
     if (!counted) {
       counted = true;
+      heard = [...heard.filter(id => id !== current), current];
+      store.set("heard:" + LIST, heard);
       counts[current] = (counts[current] || 0) + 1;
       recent = [current, ...recent].slice(0, 30);
       store.set("counts", counts);
@@ -258,22 +271,26 @@ function inOrder(step) {
   }
 }
 
+// A random song that hasn't played yet in this round
+function unheard(avoid) {
+  const others = playable().filter(id => id !== avoid);
+  let pool = others.filter(id => !heard.includes(id));
+  if (!pool.length) {
+    // Every song has had a turn: start over, still holding back the latest quarter
+    const keep = Math.floor(others.length / 4);
+    heard = keep ? heard.filter(id => songs.includes(id)).slice(-keep) : [];
+    store.set("heard:" + LIST, heard);
+    pool = others.filter(id => !heard.includes(id));
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 function next() {
   if (!songs.length) return;
   setRadio(false);
   let id = queue.shift();
   if (!id) id = fwd.pop();
-  if (!id && shuffle) {
-    bag = bag.filter(x => x !== current && !hidden.has(x) && !broken.has(x));
-    if (!bag.length) {
-      bag = playable().filter(x => x !== current);
-      for (let i = bag.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [bag[i], bag[j]] = [bag[j], bag[i]];
-      }
-    }
-    id = bag.pop();
-  }
+  if (!id && shuffle) id = unheard(current);
   id ||= inOrder(1);
   if (!id) return say("Nothing left to play. Check your hidden songs.");
   if (current) back.push(current);
@@ -395,7 +412,6 @@ function row(id, extra) {
 function toggle(set, key, id) {
   set.has(id) ? set.delete(id) : set.add(id);
   store.set(key, [...set]);
-  bag = [];
   render();
 }
 
@@ -446,7 +462,7 @@ $("play").onclick = () => {
 const flag = (id, value) => $(id).setAttribute("aria-pressed", value);
 flag("shuffle", shuffle);
 flag("repeat", repeat);
-$("shuffle").onclick = () => { shuffle = !shuffle; bag = []; store.set("shuffle", shuffle); flag("shuffle", shuffle); };
+$("shuffle").onclick = () => { shuffle = !shuffle; store.set("shuffle", shuffle); flag("shuffle", shuffle); };
 $("repeat").onclick = () => { repeat = !repeat; store.set("repeat", repeat); flag("repeat", repeat); };
 $("radio").onclick = () => setRadio(!radio);
 $("radio").disabled = true;

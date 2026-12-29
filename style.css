@@ -26,9 +26,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 
 main{max-width:1000px;margin:auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
 .win{position:relative;width:100%;justify-self:start;background:var(--face) var(--grain);background-blend-mode:soft-light;border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);padding:3px 3px 18px;box-shadow:6px 6px 0 #2f3a5288}
-.win.closed{display:none}
-.win.min>:not(h1,h3){display:none!important}
-.win.min{padding-bottom:3px}
+.win.closed,.win.min{display:none}
 .win.max{position:fixed;inset:8px 8px 48px;z-index:50!important;width:auto!important;translate:none!important;overflow:auto}
 .win.max .screen{max-width:calc((100vh - 290px)*16/9)}
 .win.max #list{height:auto!important;max-height:calc(100vh - 200px)!important}
@@ -80,7 +78,6 @@ li.empty{padding:8px}
 #taskbar{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;gap:4px;padding:4px;background:var(--face) var(--grain);border-top:2px solid var(--hi)}
 #taskbar button{flex:0 1 140px;padding:4px 8px;overflow:hidden}
 .grip{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:repeating-linear-gradient(135deg,transparent 0 3px,#555 3px 5px)}
-.win.min .grip{display:none}
 
 .layer{position:fixed;inset:0}
 #crtlayer{z-index:80;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 3px);box-shadow:inset 0 0 120px 30px #000a}

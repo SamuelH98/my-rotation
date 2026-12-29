@@ -4,7 +4,7 @@ A retro, grainy web player for my YouTube playlist. The video that's playing als
 
 ## Features
 
-**Listening:** shuffle without early repeats, real Previous history, repeat one, play-next queue, favorites, hidden songs, search, sleep timer, slowed / sped up, recently and most played, automatic skipping of unplayable videos.
+**Listening:** shuffle that goes through the whole playlist before repeating, even across visits, real Previous history, repeat one, play-next queue, favorites, hidden songs, search, sleep timer, slowed / sped up, recently and most played, automatic skipping of unplayable videos.
 
 **Desktop:** draggable, resizable windows with minimize, expand and close, a taskbar, desktop icons, a Notepad, five skins, dark mode, CRT scanlines, a screensaver and an LCD display (the visualizer is decorative).
 
